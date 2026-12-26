@@ -27,6 +27,7 @@ const ENV = {
   KEYS_SUPABASE_KEY: 'sb_publishable_ok',
   KINGS_KEEP_BUCKET: 'kk',
   THE_FOOTBALL_BUCKET: 'tf',
+  LAST_KNOWN_POSITION_BUCKET: 'lp',
   SECRET_MERMAIDS_BUCKET: 'sm',
   BEZIQUE_SUPABASE_URL: 'https://bz.example',
   BEZIQUE_SUPABASE_KEY: BZ_KEY,
@@ -53,6 +54,9 @@ function backend({ failDatabases = false } = {}) {
     if (u.host === 'storage.googleapis.com') {
       if (u.pathname === '/storage/v1/b/tf/o') {
         return res({ items: [{ name: 'tables/FAAA.json', metadata: { status: 'playing', players: '["user-1","o"]', names: '["Ann","Ola"]', turns: '["user-1"]', updated: '1' } }] });
+      }
+      if (u.pathname === '/storage/v1/b/lp/o') {
+        return res({ items: [{ name: 'tables/PAAA.json', metadata: { status: 'playing', players: '["user-1","o"]', names: '["Ann","Ola"]', turns: '["user-1"]', updated: '1' } }] });
       }
       if (u.pathname === '/storage/v1/b/kk/o') {
         return res({ items: [{ name: 'tables/AAAA.json', metadata: { status: 'playing', players: '["user-1","o"]', names: '["Ann","Ola"]', turn: 'user-1', updated: '1' } }] });
@@ -157,6 +161,7 @@ test("a bucket game lists only the signed-in player's own tables, read-only", as
     data = JSON.parse((await get('/api/my-games', { cookie: cookie({ id: 'user-7' }) })).body);
   });
   assert.ok(!data.games.some((g) => g.game === 'the-football'), 'user-1’s table isn’t shown to user-7');
+  assert.ok(!data.games.some((g) => g.game === 'last-known-position'), 'user-1’s table isn’t shown to user-7');
   for (const c of backing(b).filter((x) => x.host === 'storage.googleapis.com')) {
     assert.ok(!c.headers || !c.headers['Content-Type'], 'no writes');
     assert.doesNotMatch(c.url, /\/upload\//);

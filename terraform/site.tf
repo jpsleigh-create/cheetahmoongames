@@ -82,6 +82,12 @@ resource "google_storage_bucket_iam_member" "site_reads_the_football" {
   member = "serviceAccount:${google_service_account.site_run.email}"
 }
 
+resource "google_storage_bucket_iam_member" "site_reads_last_known_position" {
+  bucket = google_storage_bucket.last_known_position.name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.site_run.email}"
+}
+
 resource "google_storage_bucket_iam_member" "site_reads_secret_mermaids" {
   bucket = google_storage_bucket.secret_mermaids.name
   role   = "roles/storage.objectViewer"
@@ -148,6 +154,11 @@ resource "google_cloud_run_v2_service" "site" {
       env {
         name  = "THE_FOOTBALL_BUCKET"
         value = google_storage_bucket.the_football.name
+      }
+
+      env {
+        name  = "LAST_KNOWN_POSITION_BUCKET"
+        value = google_storage_bucket.last_known_position.name
       }
 
       env {
