@@ -415,8 +415,14 @@ locals {
       github_repo = "jpsleigh-create/Micro-racer" # exactly as GitHub spells it: the sign-in rule is case sensitive
 
       # Deploys from its author's own repo: the cheetahmoon/ folder in it.
-      # A racing game that runs in the player's browser: nothing is shared
-      # between players, so the defaults do. Its bucket is in micro-racer.tf.
+      # The racing runs in the player's browser. Online races are WebSocket
+      # connections, with their rooms in memory: keep everyone in a room on the
+      # one instance, and let a connection outlast a few races. Its bucket is
+      # in micro-racer.tf.
+      timeout       = "3600s"
+      concurrency   = 1000
+      max_instances = 1
+
       env = merge({ GAMES_BUCKET = "${var.project_name}-micro-racer" }, local.keys_from_supabase)
     }
 
