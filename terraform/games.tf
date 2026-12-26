@@ -420,6 +420,23 @@ locals {
       env = merge({ GAMES_BUCKET = "${var.project_name}-micro-racer" }, local.keys_from_supabase)
     }
 
+    last-known-position = {
+      name        = "last-known-position"
+      subdomain   = "last-known-position"
+      github_repo = "jpsleigh-create/last-known-position"
+
+      # Deploys from its author's own repo: the cheetahmoon/ folder in it.
+      # The server keeps open games, and who's looking at theirs, in memory
+      # for a moment, so both players must reach the same instance. Pages ask
+      # for news every few seconds: let one instance answer many.
+      max_instances = 1
+      concurrency   = 1000
+
+      # Games are saved here after every order (last-known-position.tf).
+      # Login keys from Bartenders' database.
+      env = merge({ GAMES_BUCKET = "${var.project_name}-last-known-position" }, local.keys_from_supabase)
+    }
+
     the-elf = {
       name        = "the-elf"
       subdomain   = "the-elf"

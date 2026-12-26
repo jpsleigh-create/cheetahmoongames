@@ -228,6 +228,48 @@ function createMyGames({
     });
   }
 
+  // Last Known Position keeps the same metadata as The Football (summary() in
+  // its cheetahmoon/game/src/match.js). Both sides place their fleets at once,
+  // so `turns` can hold two players until the first move.
+  const positionBucket = bucketOf('LAST_KNOWN_POSITION_BUCKET');
+  if (positionBucket) {
+    sources.push({
+      name: 'last-known-position',
+      title: 'Last Known Position',
+      async fetch(player) {
+        const files = await listObjects(positionBucket, 'tables/', 'name,metadata');
+        const games = [];
+        for (const f of files) {
+          const m = f.metadata || {};
+          if (m.status !== 'playing' && m.status !== 'lobby') continue;
+          let ids;
+          let names;
+          let turns;
+          try {
+            ids = JSON.parse(m.players || '[]');
+            names = JSON.parse(m.names || '[]');
+            turns = JSON.parse(m.turns || '[]');
+          } catch {
+            continue;
+          }
+          if (!Array.isArray(ids) || !Array.isArray(names) || !Array.isArray(turns) || !ids.includes(player.id)) continue;
+          const code = f.name.slice('tables/'.length, -'.json'.length);
+          games.push({
+            id: code,
+            url: `${origin('last-known-position')}/r/${encodeURIComponent(code)}`,
+            with: names.filter((n) => n !== player.name),
+            yourTurn: m.status === 'playing' && turns.includes(player.id),
+            waiting: m.status === 'lobby',
+            joined: names.length,
+            max: 2, // two sides: last-known-position cheetahmoon/game/src/match.js
+            updated: Number(m.updated) || 0,
+          });
+        }
+        return games;
+      },
+    });
+  }
+
   const mermaidsBucket = bucketOf('SECRET_MERMAIDS_BUCKET');
   if (mermaidsBucket) {
     // path → { generation, game } for every saved game, so a game is read
